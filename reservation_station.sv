@@ -1,8 +1,8 @@
 module reservation_station (
     input  logic         clk,
-    input  logic         reset,            // synchronous, active-high
+    input  logic         reset,            
 
-    // allocation bundle from tomasulo_core
+    // allocation bundle for the proj(tom)
     input  logic         alloc_en,
     input  logic [3:0]   alloc_op,
     input  logic [31:0]  alloc_Vj,
@@ -16,7 +16,7 @@ module reservation_station (
     input  logic [3:0]   cdb_tag,
     input  logic [31:0]  cdb_data,
 
-    // outputs
+    // outputssssss
     output logic [245:0] rs_entries,       // {entry2, entry1, entry0}
     output logic         has_free,
     output logic [3:0]   free_tag
@@ -35,12 +35,12 @@ module reservation_station (
         logic [4:0]  dest;
     } rs_entry_t;
 
-    rs_entry_t entry [3];                  // index 0..2 <-> tag 1..3
+    rs_entry_t entry [3];                  // index 0..2 gets the tag from 1 to 3
 
     localparam rs_entry_t EMPTY = '{busy: 1'b0, op: 4'd15, Vj: '0, Vk: '0,
                                     Qj: NONE, Qk: NONE, dest: '0};
 
-    // ---------- free-entry select ----------
+    
     always_comb begin
         has_free = !(entry[0].busy & entry[1].busy & entry[2].busy);
 
@@ -50,16 +50,16 @@ module reservation_station (
         else                     free_tag = NONE;
     end
 
-    // ---------- pack output ----------
+    
     always_comb rs_entries = {entry[2], entry[1], entry[0]};
 
-    // ---------- sequential update ----------
+    
     always_ff @(posedge clk) begin
         if (reset) begin
             for (int i = 0; i < 3; i++)
                 entry[i] <= EMPTY;
         end else begin
-            // wake-up + release
+            // wakes it up and then releases it
             for (int i = 0; i < 3; i++) begin
                 if (entry[i].busy) begin
                     if (cdb_valid && entry[i].Qj == cdb_tag && entry[i].Qj != NONE) begin
@@ -75,7 +75,7 @@ module reservation_station (
                 end
             end
 
-            // allocate (last, so it wins any same-index conflict)
+            // allocates at the end
             if (alloc_en && has_free) begin
                 entry[free_tag - 1] <= '{busy: 1'b1,
                                          op:   alloc_op,
