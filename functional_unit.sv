@@ -1,4 +1,4 @@
-module functional_unit #(
+module functional_unit #(            // # is used in case we need to paramaterize it but it can be changed if required...
     parameter [3:0] FU_TAG = 4'd1
 )(
     input         clk,              // unused, kept for interface uniformity
